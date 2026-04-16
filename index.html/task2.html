@@ -1,0 +1,775 @@
+Idea catcher game 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Idea Catcher — A TEDxCUSAT Mini Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #E62B1E;
+    --cream: #F5F0E8;
+    --dark: #0A0A0A;
+    --mid: #1A1A1A;
+    --gold: #D4A843;
+    --green: #2ECC71;
+    --blue: #3498DB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: var(--dark);
+    font-family: 'DM Mono', monospace;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
+
+  canvas { display: none; }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    z-index: 10;
+  }
+  .screen.hidden { display: none; }
+
+  /* START SCREEN */
+  #startScreen {
+    background: var(--dark);
+    overflow: hidden;
+  }
+  .start-bg-text {
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 25vw;
+    color: rgba(230,43,30,0.04);
+    user-select: none;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    animation: drift 15s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+  .start-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .start-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 14vw, 10rem);
+    color: var(--cream);
+    line-height: 0.88;
+    position: relative;
+  }
+  .start-title .red { color: var(--red); }
+  .start-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: rgba(245,240,232,0.5);
+    margin: 1.5rem 0 2.5rem;
+    position: relative;
+  }
+
+  .btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+    background: var(--red);
+    color: var(--cream);
+    border: none;
+    padding: 1rem 3rem;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s, background 0.15s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn:hover { background: #FF4D3D; transform: translateY(-2px) scale(1.02); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid rgba(245,240,232,0.2);
+    color: rgba(245,240,232,0.5);
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+    clip-path: none;
+  }
+  .btn.secondary:hover { border-color: var(--cream); color: var(--cream); background: transparent; }
+
+  /* HOW TO PLAY */
+  .howto-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0 2rem;
+    max-width: 560px;
+    text-align: left;
+    position: relative;
+  }
+  .howto-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 1rem 1.2rem;
+  }
+  .howto-icon { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .howto-item h4 {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream);
+    margin-bottom: 0.3rem;
+  }
+  .howto-item p {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: rgba(245,240,232,0.45);
+    line-height: 1.6;
+  }
+
+  /* GAME SCREEN */
+  #gameScreen {
+    background: var(--dark);
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: rgba(10,10,10,0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hud-block { display: flex; flex-direction: column; align-items: flex-start; }
+  .hud-block.center { align-items: center; }
+  .hud-block.right { align-items: flex-end; }
+  .hud-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.3);
+    margin-bottom: 0.1rem;
+  }
+  .hud-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .hud-value.danger { color: var(--red); animation: pulse 0.5s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+  /* Lives */
+  #lives-display { display: flex; gap: 0.4rem; align-items: center; }
+  .life-icon { font-size: 1.1rem; transition: opacity 0.3s; }
+  .life-icon.dead { opacity: 0.15; filter: grayscale(1); }
+
+  /* Timer bar */
+  #timerBar {
+    position: fixed;
+    top: 70px; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    z-index: 20;
+  }
+  #timerFill {
+    height: 100%;
+    background: var(--red);
+    width: 100%;
+    transition: width 0.1s linear;
+  }
+
+  /* GAME OVER / WIN */
+  #endScreen { background: rgba(10,10,10,0.96); }
+  .end-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .end-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    color: var(--cream);
+    line-height: 0.9;
+    position: relative;
+  }
+  .end-title .red { color: var(--red); }
+  .end-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin: 0.8rem 0 0.3rem;
+    position: relative;
+  }
+  .end-grade {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  /* PAUSE */
+  #pauseOverlay {
+    position: fixed; inset: 0;
+    background: rgba(10,10,10,0.85);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 50;
+    display: none;
+  }
+  #pauseOverlay.visible { display: flex; }
+  .pause-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+  }
+  .pause-hint {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(245,240,232,0.4);
+    margin: 1rem 0 2rem;
+  }
+
+  /* COMBO flash */
+  #comboFlash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 30;
+    text-shadow: 0 0 30px rgba(212,168,67,0.6);
+    transition: opacity 0.05s;
+  }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen">
+  <div class="start-bg-text">IDEAS</div>
+
+  <p class="start-label">TEDxCUSAT Presents</p>
+  <h1 class="start-title"><span class="red">Idea</span><br>Catcher</h1>
+  <p class="start-sub">Catch the sparks. Dodge the noise. Spread ideas worth spreading.</p>
+
+  <div class="howto-grid">
+    <div class="howto-item">
+      <div class="howto-icon">💡</div>
+      <h4>Catch Ideas</h4>
+      <p>Move your catcher to collect falling lightbulbs. Each idea = 10 points.</p>
+    </div>
+    <div class="howto-item">
+      <div class="howto-icon">🔴</div>
+      <h4>Dodge Noise</h4>
+      <p>Red noise orbs destroy ideas. Hitting one costs a life.</p>
+    </div>
+    <div class="howto-item">
+      <div class="howto-icon">⚡</div>
+      <h4>Combo Streak</h4>
+      <p>Catch 5 in a row for a 2× bonus. 10 in a row for 3× multiplier!</p>
+    </div>
+    <div class="howto-item">
+      <div class="howto-icon">⭐</div>
+      <h4>Special Drops</h4>
+      <p>Gold stars give +50 pts. Catch 50 ideas to win the round!</p>
+    </div>
+  </div>
+
+  <p style="font-size:0.6rem;letter-spacing:0.2em;color:rgba(245,240,232,0.25);margin-bottom:1.2rem;">
+    MOUSE / TOUCH to move · P to pause
+  </p>
+
+  <button class="btn" id="startBtn">Ignite!</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen hidden">
+  <div id="hud">
+    <div class="hud-block">
+      <span class="hud-label">Score</span>
+      <span class="hud-value" id="scoreDisplay">0</span>
+    </div>
+    <div class="hud-block center">
+      <span class="hud-label">Ideas</span>
+      <span class="hud-value" id="caughtDisplay">0 / 50</span>
+    </div>
+    <div class="hud-block right">
+      <span class="hud-label">Lives</span>
+      <div id="lives-display">
+        <span class="life-icon" id="life1">❤️</span>
+        <span class="life-icon" id="life2">❤️</span>
+        <span class="life-icon" id="life3">❤️</span>
+      </div>
+    </div>
+  </div>
+  <div id="timerBar"><div id="timerFill"></div></div>
+  <canvas id="gameCanvas"></canvas>
+</div>
+
+<!-- PAUSE -->
+<div id="pauseOverlay">
+  <h2 class="pause-title">PAUSED</h2>
+  <p class="pause-hint">Press P or tap to resume</p>
+  <button class="btn" id="resumeBtn">Resume</button>
+</div>
+
+<!-- END SCREEN -->
+<div id="endScreen" class="screen hidden">
+  <div class="end-emoji" id="endEmoji">🎉</div>
+  <h2 class="end-title" id="endTitle">GREAT<br><span class="red">SPREAD!</span></h2>
+  <div class="end-score" id="endScore">Score: 0</div>
+  <div class="end-grade" id="endGrade">Keep spreading ideas</div>
+  <button class="btn" id="restartBtn">Play Again</button>
+  <button class="btn secondary" id="menuBtn">Main Menu</button>
+</div>
+
+<!-- Combo flash -->
+<div id="comboFlash">COMBO!</div>
+
+<canvas id="gameCanvas" style="display:none;"></canvas>
+
+<script>
+const GAME = {
+  canvas: null, ctx: null,
+  width: 0, height: 0,
+  state: 'start', // start, playing, paused, end
+  score: 0,
+  lives: 3,
+  caught: 0,
+  TARGET: 50,
+  combo: 0,
+  multiplier: 1,
+  frame: 0,
+  spawnRate: 80,
+  items: [],
+  particles: [],
+  catcher: { x: 0, y: 0, w: 90, h: 18, targetX: 0 },
+  rafId: null,
+  mouseX: 0,
+};
+
+const $ = id => document.getElementById(id);
+
+// ── INIT ──
+function initCanvas() {
+  const canvas = $('gameCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  GAME.canvas = canvas;
+  GAME.ctx = canvas.getContext('2d');
+  GAME.width = canvas.width;
+  GAME.height = canvas.height;
+  canvas.style.display = 'block';
+  GAME.catcher.x = GAME.width / 2;
+  GAME.catcher.y = GAME.height - 70;
+  GAME.catcher.targetX = GAME.width / 2;
+}
+
+function resetGame() {
+  GAME.score = 0;
+  GAME.lives = 3;
+  GAME.caught = 0;
+  GAME.combo = 0;
+  GAME.multiplier = 1;
+  GAME.frame = 0;
+  GAME.items = [];
+  GAME.particles = [];
+  GAME.spawnRate = 80;
+  updateHUD();
+}
+
+// ── ITEM TYPES ──
+const ITEM_TYPES = {
+  idea: { emoji: '💡', score: 10, radius: 22, speed: 2.5, chance: 0.62, color: '#FFD700' },
+  noise: { emoji: '🔴', score: 0, radius: 20, speed: 3.2, chance: 0.28, color: '#E62B1E', bad: true },
+  star:  { emoji: '⭐', score: 50, radius: 18, speed: 2.0, chance: 0.08, color: '#D4A843', special: true },
+  bomb:  { emoji: '💣', score: -20, radius: 20, speed: 3.5, chance: 0.02, color: '#555', bad: true },
+};
+
+function spawnItem() {
+  const r = Math.random();
+  let cumulative = 0;
+  let chosenType;
+  for (const [type, data] of Object.entries(ITEM_TYPES)) {
+    cumulative += data.chance;
+    if (r < cumulative) { chosenType = type; break; }
+  }
+  if (!chosenType) chosenType = 'idea';
+  const data = ITEM_TYPES[chosenType];
+  const margin = 50;
+  GAME.items.push({
+    type: chosenType,
+    x: margin + Math.random() * (GAME.width - margin * 2),
+    y: -40,
+    vy: data.speed + Math.random() * 1.5 + GAME.frame * 0.002,
+    vx: (Math.random() - 0.5) * 1.2,
+    radius: data.radius,
+    emoji: data.emoji,
+    score: data.score,
+    color: data.color,
+    bad: data.bad || false,
+    special: data.special || false,
+    wobble: Math.random() * Math.PI * 2,
+    scale: 1,
+    alpha: 1,
+  });
+}
+
+// ── PARTICLES ──
+function spawnParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+    const speed = 2 + Math.random() * 4;
+    GAME.particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color,
+      alpha: 1,
+      size: 3 + Math.random() * 4,
+      decay: 0.03 + Math.random() * 0.03,
+    });
+  }
+}
+
+function spawnScoreText(x, y, text, color) {
+  GAME.particles.push({ scoreText: true, x, y, vy: -2, text, color, alpha: 1, decay: 0.025 });
+}
+
+// ── UPDATE ──
+function update() {
+  GAME.frame++;
+
+  // Catcher lerp
+  GAME.catcher.x += (GAME.catcher.targetX - GAME.catcher.x) * 0.18;
+
+  // Spawn
+  if (GAME.frame % GAME.spawnRate === 0) spawnItem();
+  if (GAME.frame % 300 === 0 && GAME.spawnRate > 35) GAME.spawnRate -= 3;
+
+  // Update items
+  for (let i = GAME.items.length - 1; i >= 0; i--) {
+    const item = GAME.items[i];
+    item.wobble += 0.05;
+    item.x += item.vx + Math.sin(item.wobble) * 0.4;
+    item.y += item.vy;
+
+    // Boundary bounce
+    if (item.x < item.radius || item.x > GAME.width - item.radius) item.vx *= -1;
+
+    // Catch check
+    const cx = GAME.catcher.x, cy = GAME.catcher.y;
+    const hw = GAME.catcher.w / 2, hh = GAME.catcher.h / 2;
+    if (item.x > cx - hw - item.radius * 0.5 &&
+        item.x < cx + hw + item.radius * 0.5 &&
+        item.y > cy - hh - item.radius &&
+        item.y < cy + hh + item.radius * 0.3) {
+
+      if (item.bad) {
+        GAME.lives--;
+        GAME.combo = 0;
+        GAME.multiplier = 1;
+        spawnParticles(item.x, item.y, '#E62B1E', 15);
+        spawnScoreText(item.x, item.y - 30, '-LIFE', '#E62B1E');
+        shakeScreen();
+        updateLivesUI();
+        if (GAME.lives <= 0) { GAME.items.splice(i, 1); endGame(false); return; }
+      } else {
+        GAME.combo++;
+        if (GAME.combo >= 10) GAME.multiplier = 3;
+        else if (GAME.combo >= 5) GAME.multiplier = 2;
+        else GAME.multiplier = 1;
+
+        const pts = item.score * GAME.multiplier;
+        GAME.score += pts;
+        if (!item.bad) GAME.caught++;
+        spawnParticles(item.x, item.y, item.color, item.special ? 20 : 10);
+        spawnScoreText(item.x, item.y - 30, '+' + pts, item.color);
+
+        if (GAME.combo === 5 || GAME.combo === 10) showCombo();
+        if (GAME.caught >= GAME.TARGET) { GAME.items.splice(i, 1); endGame(true); return; }
+      }
+      GAME.items.splice(i, 1);
+      updateHUD();
+      continue;
+    }
+
+    // Missed idea
+    if (item.y > GAME.height + 50) {
+      if (!item.bad) {
+        GAME.combo = 0;
+        GAME.multiplier = 1;
+      }
+      GAME.items.splice(i, 1);
+    }
+  }
+
+  // Particles
+  for (let i = GAME.particles.length - 1; i >= 0; i--) {
+    const p = GAME.particles[i];
+    p.alpha -= p.decay;
+    if (!p.scoreText) { p.x += p.vx; p.y += p.vy; p.vy += 0.15; }
+    else { p.y += p.vy; }
+    if (p.alpha <= 0) GAME.particles.splice(i, 1);
+  }
+}
+
+// ── DRAW ──
+let shakeAmount = 0;
+function shakeScreen() { shakeAmount = 10; }
+
+function draw() {
+  const ctx = GAME.ctx;
+  ctx.save();
+  if (shakeAmount > 0) {
+    ctx.translate((Math.random()-0.5)*shakeAmount, (Math.random()-0.5)*shakeAmount);
+    shakeAmount *= 0.75;
+  }
+
+  // Background
+  ctx.fillStyle = '#0A0A0A';
+  ctx.fillRect(0, 0, GAME.width, GAME.height);
+
+  // Grid lines (subtle)
+  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < GAME.width; x += 80) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, GAME.height); ctx.stroke();
+  }
+  for (let y = 0; y < GAME.height; y += 80) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(GAME.width, y); ctx.stroke();
+  }
+
+  // Particles
+  for (const p of GAME.particles) {
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    if (p.scoreText) {
+      ctx.font = 'bold 0.9rem DM Mono, monospace';
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 18px "DM Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.text, p.x, p.y);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+
+  // Items
+  for (const item of GAME.items) {
+    ctx.save();
+    ctx.globalAlpha = item.alpha;
+    const pulse = 1 + Math.sin(item.wobble * 2) * 0.06;
+
+    // Glow
+    const grd = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, item.radius * 2);
+    grd.addColorStop(0, item.color + '33');
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, item.radius * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Emoji
+    ctx.font = `${item.radius * 1.6 * pulse}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(item.emoji, item.x, item.y);
+    ctx.restore();
+  }
+
+  // Catcher
+  const cx = GAME.catcher.x, cy = GAME.catcher.y;
+  const cw = GAME.catcher.w, ch = GAME.catcher.h;
+
+  // Glow under catcher
+  const catcherGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw);
+  catcherGlow.addColorStop(0, 'rgba(230,43,30,0.25)');
+  catcherGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = catcherGlow;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 5, cw, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Catcher body (trapezoid-like)
+  ctx.fillStyle = '#E62B1E';
+  ctx.beginPath();
+  ctx.moveTo(cx - cw/2 + 8, cy - ch/2);
+  ctx.lineTo(cx + cw/2 - 8, cy - ch/2);
+  ctx.lineTo(cx + cw/2, cy + ch/2);
+  ctx.lineTo(cx - cw/2, cy + ch/2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Catcher shine
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.beginPath();
+  ctx.moveTo(cx - cw/2 + 8, cy - ch/2);
+  ctx.lineTo(cx, cy - ch/2);
+  ctx.lineTo(cx - cw/10, cy + ch/2);
+  ctx.lineTo(cx - cw/2, cy + ch/2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Multiplier indicator
+  if (GAME.multiplier > 1) {
+    ctx.fillStyle = GAME.multiplier === 3 ? '#D4A843' : '#3498DB';
+    ctx.font = 'bold 13px "DM Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(GAME.multiplier + '×', cx, cy - ch/2 - 14);
+  }
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  ctx.restore();
+}
+
+// ── GAME LOOP ──
+function loop() {
+  if (GAME.state !== 'playing') return;
+  update();
+  draw();
+  GAME.rafId = requestAnimationFrame(loop);
+}
+
+// ── HUD ──
+function updateHUD() {
+  $('scoreDisplay').textContent = GAME.score;
+  $('caughtDisplay').textContent = GAME.caught + ' / ' + GAME.TARGET;
+}
+
+function updateLivesUI() {
+  const icons = [$('life1'), $('life2'), $('life3')];
+  for (let i = 0; i < 3; i++) {
+    icons[i].classList.toggle('dead', i >= GAME.lives);
+  }
+  if (GAME.lives === 1) $('scoreDisplay').classList.add('danger');
+  else $('scoreDisplay').classList.remove('danger');
+}
+
+// ── COMBO ──
+function showCombo() {
+  const el = $('comboFlash');
+  el.textContent = GAME.multiplier === 3 ? '🔥 MEGA COMBO! 3×' : '⚡ COMBO! 2×';
+  el.style.opacity = 1;
+  setTimeout(() => { el.style.opacity = 0; }, 1200);
+}
+
+// ── END ──
+function endGame(won) {
+  cancelAnimationFrame(GAME.rafId);
+  GAME.state = 'end';
+  $('gameScreen').classList.add('hidden');
+  $('endScreen').classList.remove('hidden');
+
+  const score = GAME.score;
+  let emoji, title, grade;
+
+  if (won) {
+    emoji = '🎉';
+    title = 'IDEAS<br><span class="red">SPREAD!</span>';
+    grade = score >= 800 ? 'Legendary Thinker ✨' : score >= 500 ? 'Brilliant Mind 🧠' : 'Idea Champion 💡';
+  } else {
+    emoji = '💔';
+    title = 'SILENCED<br><span class="red">...</span>';
+    grade = score >= 300 ? 'Keep spreading! Almost there.' : 'The world needs your ideas. Try again!';
+  }
+
+  $('endEmoji').textContent = emoji;
+  $('endTitle').innerHTML = title;
+  $('endScore').textContent = 'Score: ' + score;
+  $('endGrade').textContent = grade;
+}
+
+// ── INPUT ──
+function handleMouseMove(e) {
+  const rect = GAME.canvas ? GAME.canvas.getBoundingClientRect() : { left: 0 };
+  GAME.catcher.targetX = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+}
+
+// ── SCREENS ──
+function showStartScreen() {
+  $('startScreen').classList.remove('hidden');
+  $('gameScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+  GAME.state = 'start';
+}
+
+function startGame() {
+  $('startScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  GAME.state = 'playing';
+  initCanvas();
+  resetGame();
+  updateLivesUI();
+  document.addEventListener('mousemove', handleMouseMove);
+  document.addEventListener('touchmove', e => { e.preventDefault(); handleMouseMove(e); }, { passive: false });
+  loop();
+}
+
+// Pause
+function togglePause() {
+  if (GAME.state === 'playing') {
+    GAME.state = 'paused';
+    $('pauseOverlay').classList.add('visible');
+    cancelAnimationFrame(GAME.rafId);
+  } else if (GAME.state === 'paused') {
+    GAME.state = 'playing';
+    $('pauseOverlay').classList.remove('visible');
+    loop();
+  }
+}
+
+// ── EVENTS ──
+$('startBtn').addEventListener('click', startGame);
+$('restartBtn').addEventListener('click', startGame);
+$('menuBtn').addEventListener('click', showStartScreen);
+$('resumeBtn').addEventListener('click', togglePause);
+$('pauseOverlay').addEventListener('click', togglePause);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+window.addEventListener('resize', () => {
+  if (GAME.canvas) {
+    GAME.canvas.width = window.innerWidth;
+    GAME.canvas.height = window.innerHeight;
+    GAME.width = GAME.canvas.width;
+    GAME.height = GAME.canvas.height;
+    GAME.catcher.y = GAME.height - 70;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1071 @@
+Tedx landing
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TEDxCUSAT — Ignite 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red: #E62B1E;
+    --cream: #F5F0E8;
+    --dark: #0A0A0A;
+    --mid: #1A1A1A;
+    --muted: #6B6B6B;
+    --accent: #FF4D3D;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(230,43,30,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 3rem;
+    mix-blend-mode: normal;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.9) 0%, transparent 100%);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; }
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--red);
+    color: var(--cream);
+    border: none;
+    padding: 0.7rem 1.6rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent); transform: translateY(-1px); }
+  .nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .nav-burger span { width: 24px; height: 1.5px; background: var(--cream); display: block; transition: 0.3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 3rem 5rem;
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(6rem, 12vw, 13rem);
+    line-height: 0.88;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.35s forwards;
+  }
+  .hero-title .red { color: var(--red); }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+    color: rgba(245,240,232,0.6);
+    margin-top: 1.5rem;
+    max-width: 340px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-date-block {
+    display: flex; align-items: center; gap: 1rem;
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.65s forwards;
+  }
+  .hero-date-line { width: 40px; height: 1px; background: var(--red); }
+  .hero-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.7;
+  }
+  .hero-cta-wrap {
+    display: flex; gap: 1rem; align-items: center;
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--red);
+    color: var(--cream);
+    border: none;
+    padding: 1rem 2.2rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+  .btn-secondary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.5;
+    border-bottom: 1px solid rgba(245,240,232,0.3);
+    padding-bottom: 2px;
+    transition: opacity 0.2s;
+  }
+  .btn-secondary:hover { opacity: 1; }
+
+  .hero-right {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(10rem, 20vw, 22rem);
+    color: rgba(230,43,30,0.07);
+    user-select: none;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .hero-orb {
+    width: min(45vw, 480px);
+    height: min(45vw, 480px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 40%, #3A0A0A 0%, #1A0505 50%, #0A0A0A 100%);
+    border: 1px solid rgba(230,43,30,0.15);
+    position: relative;
+    overflow: hidden;
+    animation: float 6s ease-in-out infinite;
+    opacity: 0;
+    animation: float 6s ease-in-out infinite, fadeIn 1s 0.5s forwards;
+  }
+  .hero-orb::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(230,43,30,0.25) 0%, transparent 60%);
+  }
+  .hero-orb::after {
+    content: 'IDEAS\AWORTHSPREADING';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.15);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: pre;
+    line-height: 3;
+  }
+  .orb-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(230,43,30,0.12);
+  }
+  .orb-ring:nth-child(1) { inset: -30px; animation: spin 20s linear infinite; }
+  .orb-ring:nth-child(2) { inset: -60px; animation: spin 35s linear infinite reverse; }
+  .hero-noise {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 3rem;
+    display: flex; align-items: center; gap: 1rem;
+    opacity: 0;
+    animation: fadeIn 1s 1.2s forwards;
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  .scroll-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.4;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  /* ── STATS TICKER ── */
+  .ticker {
+    background: var(--red);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    display: inline-block;
+    padding: 0 3rem;
+  }
+  .ticker-dot { display: inline-block; width: 6px; height: 6px; background: var(--cream); border-radius: 50%; margin: 0 1.5rem; vertical-align: middle; opacity: 0.5; }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 10rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .about-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+  }
+  .about-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 0.9;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .about-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.25rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.7);
+    max-width: 520px;
+  }
+  .about-body strong { color: var(--cream); font-weight: 600; }
+  .about-right {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding-bottom: 1rem;
+  }
+  .about-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--cream);
+    border-left: 2px solid var(--red);
+    padding-left: 2rem;
+    margin-bottom: 2rem;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--red);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    margin-top: 0.3rem;
+  }
+  .about-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, var(--red), transparent);
+    margin-bottom: 3rem;
+  }
+
+  /* ── SPEAKERS ── */
+  #speakers {
+    padding: 6rem 3rem 10rem;
+    background: var(--mid);
+    position: relative;
+  }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 4rem;
+    max-width: 1400px; margin-left: auto; margin-right: auto;
+    margin-bottom: 4rem;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    color: var(--cream);
+    line-height: 0.9;
+  }
+  .section-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.4;
+    border-bottom: 1px solid rgba(245,240,232,0.2);
+    padding-bottom: 2px;
+    transition: opacity 0.2s;
+    align-self: flex-end;
+  }
+  .section-link:hover { opacity: 1; }
+  .speakers-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .speaker-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+    aspect-ratio: 3/4;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .speaker-card:hover { transform: translateY(-6px); }
+  .speaker-card:hover .speaker-overlay { opacity: 1; }
+  .speaker-card:hover .speaker-img { transform: scale(1.05); }
+  .speaker-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.1);
+    transition: transform 0.4s ease, filter 0.3s;
+    display: block;
+  }
+  .speaker-card:hover .speaker-img { filter: grayscale(40%); }
+  .speaker-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(230,43,30,0.2);
+    background: linear-gradient(145deg, #111 0%, #0A0A0A 100%);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .speaker-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.4) 50%, transparent 100%);
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.5rem;
+  }
+  .speaker-topic {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.4rem;
+  }
+  .speaker-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .speaker-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.6);
+    margin-top: 0.3rem;
+  }
+  .speaker-number {
+    position: absolute; top: 1rem; right: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(245,240,232,0.2);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── THEME SECTION ── */
+  #theme {
+    padding: 10rem 3rem;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(230,43,30,0.08) 0%, transparent 70%);
+  }
+  .theme-content { position: relative; z-index: 1; }
+  .theme-small {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 2rem;
+  }
+  .theme-word {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 16vw, 18rem);
+    line-height: 0.85;
+    color: var(--cream);
+    display: block;
+  }
+  .theme-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    color: rgba(245,240,232,0.55);
+    max-width: 600px;
+    margin: 2.5rem auto 0;
+    line-height: 1.7;
+  }
+
+  /* ── TICKETS ── */
+  #tickets {
+    padding: 6rem 3rem;
+    background: var(--cream);
+    color: var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  #tickets::before {
+    content: 'IGNITE';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30vw;
+    color: rgba(230,43,30,0.06);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .tickets-inner {
+    max-width: 1400px; margin: 0 auto;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+  .tickets-left .section-label { color: var(--red); }
+  .tickets-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 7rem);
+    line-height: 0.9;
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+  }
+  .tickets-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: rgba(10,10,10,0.65);
+    max-width: 420px;
+  }
+  .tickets-right {
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .ticket-card {
+    background: var(--dark);
+    color: var(--cream);
+    padding: 2rem 2.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .ticket-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+  }
+  .ticket-card:hover { transform: translateX(6px); }
+  .ticket-card.featured { background: var(--red); }
+  .ticket-card.featured::before { background: var(--dark); }
+  .ticket-type {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+  .ticket-perks {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    opacity: 0.5;
+    margin-top: 0.3rem;
+  }
+  .ticket-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--cream);
+  }
+  .ticket-price small {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    opacity: 0.5;
+    display: block;
+    text-align: right;
+    margin-bottom: 0.2rem;
+  }
+  .register-btn {
+    display: block;
+    width: 100%;
+    margin-top: 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--dark);
+    color: var(--cream);
+    border: none;
+    padding: 1.2rem;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .register-btn:hover { background: var(--red); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #050505;
+    padding: 4rem 3rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    max-width: 1400px; margin: 0 auto;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .footer-brand { }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .footer-logo span { color: var(--red); }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(245,240,232,0.35);
+  }
+  .footer-links { display: flex; gap: 5rem; }
+  .footer-col h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.35);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col a {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: rgba(245,240,232,0.65);
+    text-decoration: none;
+    margin-bottom: 0.6rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--red); }
+  .footer-bottom {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2rem;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(245,240,232,0.2);
+  }
+  .footer-ted {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(245,240,232,0.2);
+  }
+  .footer-ted span { color: var(--red); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .nav-burger { display: flex; }
+    #hero { grid-template-columns: 1fr; min-height: 100svh; }
+    .hero-left { padding: 8rem 1.5rem 4rem; justify-content: flex-end; }
+    .hero-right { display: none; }
+    .scroll-indicator { left: 1.5rem; }
+    #about { grid-template-columns: 1fr; padding: 5rem 1.5rem; gap: 2rem; }
+    .speakers-grid { grid-template-columns: repeat(2, 1fr); }
+    #speakers { padding: 4rem 1.5rem 6rem; }
+    .tickets-inner { grid-template-columns: 1fr; gap: 2rem; }
+    #tickets { padding: 4rem 1.5rem; }
+    #theme { padding: 5rem 1.5rem; }
+    footer { padding: 3rem 1.5rem 2rem; }
+    .footer-top { flex-direction: column; }
+    .footer-links { gap: 2rem; flex-wrap: wrap; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .speakers-grid { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .about-quote { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">TEDx<span>CUSAT</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#speakers">Speakers</a></li>
+    <li><a href="#theme">Theme</a></li>
+    <li><a href="#tickets">Tickets</a></li>
+  </ul>
+  <a href="#tickets" class="nav-cta">Book Now</a>
+  <div class="nav-burger" id="burger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">TEDxCUSAT · 7th Edition · CUSAT, Kochi</p>
+    <h1 class="hero-title">
+      <span class="red">IGN</span>ITE<br>2025
+    </h1>
+    <p class="hero-sub">Where ideas catch fire and change the world, one spark at a time.</p>
+    <div class="hero-date-block">
+      <div class="hero-date-line"></div>
+      <span class="hero-date">15 November 2025 · 9:00 AM IST</span>
+    </div>
+    <div class="hero-cta-wrap">
+      <a href="#tickets" class="btn-primary">Get Tickets</a>
+      <a href="#speakers" class="btn-secondary">Meet the Speakers</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-bg-text">TED</div>
+    <div class="hero-orb">
+      <div class="orb-ring"></div>
+      <div class="orb-ring"></div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+
+  <div class="hero-noise"></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Ideas Worth Spreading</span><span class="ticker-dot"></span>
+    <span class="ticker-item">TEDxCUSAT 2025</span><span class="ticker-dot"></span>
+    <span class="ticker-item">Ignite · Inspire · Impact</span><span class="ticker-dot"></span>
+    <span class="ticker-item">Cochin University of Science & Technology</span><span class="ticker-dot"></span>
+    <span class="ticker-item">15 November 2025</span><span class="ticker-dot"></span>
+    <span class="ticker-item">Ideas Worth Spreading</span><span class="ticker-dot"></span>
+    <span class="ticker-item">TEDxCUSAT 2025</span><span class="ticker-dot"></span>
+    <span class="ticker-item">Ignite · Inspire · Impact</span><span class="ticker-dot"></span>
+    <span class="ticker-item">Cochin University of Science & Technology</span><span class="ticker-dot"></span>
+    <span class="ticker-item">15 November 2025</span><span class="ticker-dot"></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <p class="about-label">About the Event</p>
+    <h2 class="about-heading">What is<br>TEDx<span style="color:var(--red)">?</span></h2>
+    <p class="about-body">
+      <strong>TEDxCUSAT</strong> is an independently organized TED event at Cochin University of Science and Technology — a gathering of <strong>curious minds, bold thinkers, and change-makers</strong> united by one mission: spreading ideas that matter.<br><br>
+      From breakthroughs in science to revolutions in art, from quiet personal reckonings to sweeping social movements — every talk on our stage begins with a single, powerful idea.
+    </p>
+    <div class="about-stats">
+      <div class="stat-item">
+        <div class="stat-num">6+</div>
+        <div class="stat-label">Editions Hosted</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">40+</div>
+        <div class="stat-label">Speakers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3K+</div>
+        <div class="stat-label">Attendees</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">18+</div>
+        <div class="stat-label">Disciplines</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal">
+    <div class="about-divider"></div>
+    <blockquote class="about-quote">
+      "Ideas, properly planted, bloom in the most unexpected places."
+    </blockquote>
+    <p class="about-body">
+      Held at one of India's premier technical universities, TEDxCUSAT has grown from a campus experiment into a landmark of intellectual exchange along the Malabar Coast. This year's theme — <strong>Ignite</strong> — asks: what lights you up? What would you burn for?
+    </p>
+  </div>
+</section>
+
+<!-- SPEAKERS -->
+<section id="speakers">
+  <div class="section-header reveal">
+    <div>
+      <p class="section-label">Lineup 2025</p>
+      <h2 class="section-title">The<br>Speakers</h2>
+    </div>
+    <a href="#" class="section-link">Full Lineup →</a>
+  </div>
+  <div class="speakers-grid">
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">AD</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">01</span>
+        <p class="speaker-topic">Neuroscience</p>
+        <h3 class="speaker-name">Arjun Desai</h3>
+        <p class="speaker-title">Cognitive Neuroscientist, IISc</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">PM</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">02</span>
+        <p class="speaker-topic">Climate Action</p>
+        <h3 class="speaker-name">Priya Menon</h3>
+        <p class="speaker-title">Environmental Advocate & Author</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">RK</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">03</span>
+        <p class="speaker-topic">AI & Society</p>
+        <h3 class="speaker-name">Rahul Kumar</h3>
+        <p class="speaker-title">Co-founder, DeepSense AI</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">SN</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">04</span>
+        <p class="speaker-topic">Art & Identity</p>
+        <h3 class="speaker-name">Sara Nair</h3>
+        <p class="speaker-title">Visual Artist & Cultural Critic</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">VT</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">05</span>
+        <p class="speaker-topic">Space Tech</p>
+        <h3 class="speaker-name">Vikram Thampi</h3>
+        <p class="speaker-title">Aerospace Engineer, ISRO</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">LA</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">06</span>
+        <p class="speaker-topic">Mental Health</p>
+        <h3 class="speaker-name">Leena Arun</h3>
+        <p class="speaker-title">Psychiatrist & Wellness Pioneer</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">MR</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">07</span>
+        <p class="speaker-topic">Entrepreneurship</p>
+        <h3 class="speaker-name">Mihail Roy</h3>
+        <p class="speaker-title">Founder, Surge Ventures</p>
+      </div>
+    </div>
+
+    <div class="speaker-card reveal">
+      <div class="speaker-placeholder">KP</div>
+      <div class="speaker-overlay">
+        <span class="speaker-number">08</span>
+        <p class="speaker-topic">Education Reform</p>
+        <h3 class="speaker-name">Kavya Pillai</h3>
+        <p class="speaker-title">Educator & Policy Reformer</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- THEME -->
+<section id="theme">
+  <div class="theme-bg"></div>
+  <div class="theme-content reveal">
+    <p class="theme-small">This Year's Theme</p>
+    <span class="theme-word">IGNITE</span>
+    <p class="theme-desc">
+      Every revolution begins with a spark. Every life-changing idea was once a flicker of doubt.
+      IGNITE is a call to find your fire — and share it with the world.
+    </p>
+  </div>
+</section>
+
+<!-- TICKETS -->
+<section id="tickets">
+  <div class="tickets-inner">
+    <div class="tickets-left reveal">
+      <p class="section-label">Registration</p>
+      <h2 class="tickets-heading">Grab Your<br><span style="color:var(--red)">Seat.</span></h2>
+      <p class="tickets-sub">
+        Limited seats available. Join 500+ attendees for a day of transformative ideas, networking, and live performances at CUSAT's premier auditorium.
+      </p>
+    </div>
+    <div class="tickets-right reveal">
+      <div class="ticket-card">
+        <div>
+          <div class="ticket-type">Early Bird</div>
+          <div class="ticket-perks">Entry · Refreshments</div>
+        </div>
+        <div class="ticket-price">
+          <small>INR</small>
+          299
+        </div>
+      </div>
+      <div class="ticket-card featured">
+        <div>
+          <div class="ticket-type">General</div>
+          <div class="ticket-perks">Entry · Refreshments · Merch Kit</div>
+        </div>
+        <div class="ticket-price">
+          <small>INR</small>
+          499
+        </div>
+      </div>
+      <div class="ticket-card">
+        <div>
+          <div class="ticket-type">VIP Pass</div>
+          <div class="ticket-perks">All Access · Priority Seating · Meet & Greet</div>
+        </div>
+        <div class="ticket-price">
+          <small>INR</small>
+          999
+        </div>
+      </div>
+      <a href="#" class="register-btn">Register Now — Seats Filling Fast</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">TEDx<span>CUSAT</span></div>
+      <p class="footer-tagline">Ideas Worth Spreading · Kochi, India</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <a href="#about">About</a>
+        <a href="#speakers">Speakers</a>
+        <a href="#theme">Theme</a>
+        <a href="#tickets">Tickets</a>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">YouTube</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 TEDxCUSAT. All rights reserved.</span>
+    <span class="footer-ted">This independent event is operated under license from <span>TED</span>.</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(10,10,10,0.97)'
+      : 'linear-gradient(to bottom, rgba(10,10,10,0.9) 0%, transparent 100%)';
+  });
+</script>
+</body>
+</html>
